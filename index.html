@@ -530,43 +530,60 @@ const productImages = {
   "Milkshake Coffee": "Milkshake_Coffee_01.jpeg",
   "Milkshake Caramel": "Milkshake_Caramel_01.jpeg",
   "Iced Latte": "Iced_Latte_01.jpeg",
+  "Spanish Latte": "Spanish_Latte_01.jpeg",
   "Pistachio Latte": "Pistachio_Latte_01.jpeg",
+  "Caramel Latte": "Caramel_Latte_01.jpeg",
   "Caramel Macchiato": "Caramel_Macchiato.jpeg",
   "Matcha Frappe": "Matcha_Frappe_01.jpeg",
+  "Frappe Vanilla": "Frappe_Vanilla_01.jpeg",
   "Frappe Chocolate": "Frappe_Chocolate_01.jpeg",
   "Frappe Caramel": "Frappe_Caramel_01.jpeg",
+  "Espresso": "Espresso.jpeg",
   "Turkish Coffee": "Turkish_Coffee_01.jpeg",
   "Flat White": "Flat_White_01.jpeg",
-  "American": "American_01.jpeg",
   "Americano": "Americano_01.jpeg",
   "Cinnamon Spice Latte": "Cinnamon_Spice_Latte_01.jpeg",
   "Coffee Latte": "Coffee_Latte_01.jpeg",
   "Cappuccino": "Cappuccino_01.jpeg",
   "Hot Chocolate": "Hot_Chocolate_01.jpeg",
-  "Hot Caramel Macchiato": "Hot_Caramel_Macchiato.jpeg"
+  "Hot Choco Marshmallow": "Hot_Choco_Marshmallow_01.jpeg",
+  "Matcha Latte": "Matcha_Latte_01.jpeg",
+  "Hot Pistachio": "Hot_Pistachio.jpeg"
 };
 
-// Overrides use category + product name because several drinks share names.
+// الصور الجديدة حسب القسم واسم المنتج
 const productImageOverrides = {
   "Cold Drinks|Peach Refresher": "Peach_Refresher_New.jpeg",
   "Cold Drinks|Mango Smoothie": "Mango_Smoothie_New.jpeg",
   "Cold Drinks|Iced Tea": "Iced_Tea_New.jpeg",
-  "Cold Drinks|Matcha Latte": null,
+
   "Cold Coffee|Dark Mocha": "Cold_Dark_Mocha.jpeg",
   "Cold Coffee|Spanish Latte": "Cold_Spanish_Latte.jpeg",
   "Cold Coffee|White Mocha": "Cold_White_Mocha.jpeg",
   "Cold Coffee|Frappe Vanilla": "Frappe_Vanilla_New.jpeg",
+
   "Hot Coffee|Espresso": "Espresso_New.jpeg",
-  "Hot Coffee|Caramel Latte": "Hot_Caramel_Latte.jpeg",
   "Hot Coffee|Dark Mocha": "Hot_Dark_Mocha.jpeg",
   "Hot Coffee|White Mocha": "Hot_White_Mocha.jpeg",
+  "Hot Coffee|Caramel Latte": "Hot_Caramel_Latte.jpeg",
   "Hot Coffee|Hot Choco Marshmallow": "Hot_Chocolate_Marshmallow.jpeg",
-  "Hot Coffee|Matcha Latte": "Hot_Matcha_Latte.jpeg",
   "Hot Coffee|Hot Pistachio": "Hot_Pistachio_New.jpeg",
+
   "Desserts|Choco Ferrero": "Choco_Ferrero.jpeg",
   "Desserts|Lazez Kinder": "Lazez_Kinder_New.jpeg",
   "Desserts|Lazloz Strawberry": "Lazloz_Strawberry_New.jpeg"
 };
+
+function getProductImage(product) {
+  if (product.cat === "Cold Drinks" && product.name === "Matcha Latte") {
+    return "";
+  }
+
+  const key = product.cat + "|" + product.name;
+  const filename = productImageOverrides[key] || productImages[product.name];
+
+  return filename ? encodeURI(filename) : "";
+}
 
 function getProductImage(product) {
   const key = product.cat + "|" + product.name;
