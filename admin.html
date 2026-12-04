@@ -164,6 +164,16 @@ input {
   color:#e4c9f5;
   font-size:20px;
 }
+.branch-label {
+  display:inline-block;
+  margin-top:10px;
+  background:#301044;
+  border:1px solid #b98add;
+  color:#fff;
+  border-radius:20px;
+  padding:7px 14px;
+  font-size:14px;
+}
 
 /* شاشة تفعيل الصوت */
 #audioGate {
@@ -214,7 +224,9 @@ input {
   <div>
     <h1>DRP COFFEE ☕</h1>
     <p>STAFF ORDER DASHBOARD</p>
+    <div id="branchLabel" class="branch-label hidden"></div>
   </div>
+
   <button id="logoutBtn" class="secondary hidden">
     تسجيل الخروج
   </button>
@@ -298,6 +310,7 @@ const $ = id => document.getElementById(id);
 
 let orders = [];
 let channel = null;
+let currentBranch = null;
 
 let soundEnabled = false;
 let audioContext = null;
@@ -314,6 +327,11 @@ const statuses = {
   completed: "مكتمل"
 };
 
+const allowedBranches = [
+  "DRP شارع المدينة",
+  "DRP شارع عبدالله غوشة"
+];
+
 /* واجهة الدخول والرسائل */
 
 function showMessage(message, error=false) {
@@ -326,39 +344,57 @@ function showLogin() {
   $("dashboard").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
   $("audioGate").classList.add("hidden");
+  $("branchLabel").classList.add("hidden");
+  $("branchLabel").textContent = "";
+
+  currentBranch = null;
 }
 
 function showDashboard() {
   $("loginSection").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
   $("logoutBtn").classList.remove("hidden");
+
+  $("branchLabel").textContent =
+    "📍 الفرع: " + currentBranch;
+
+  $("branchLabel").classList.remove("hidden");
 }
 
-/* التحقق من صلاحية الموظف */
+/* التحقق من صلاحية الموظف والفرع */
 
 async function checkAdmin() {
-  const {data:{user}} = await db.auth.getUser();
+  const {data:{user},error:userError} =
+    await db.auth.getUser();
 
-  if (!user) {
+  if (userError || !user) {
     showLogin();
     return false;
   }
 
   const {data,error} = await db
     .from("admin_users")
-    .select("user_id")
+    .select("user_id, branch")
     .eq("user_id",user.id)
     .maybeSingle();
 
-  if (error || !data) {
+  if (
+    error ||
+    !data ||
+    !allowedBranches.includes(data.branch)
+  ) {
     await db.auth.signOut();
+
+    currentBranch = null;
     showLogin();
 
     $("loginError").textContent =
-      "هذا الحساب غير مصرح له بدخول لوحة الإدارة.";
+      "هذا الحساب غير مصرح له أو لم يتم تحديد فرعه.";
 
     return false;
   }
+
+  currentBranch = data.branch;
 
   return true;
 }
@@ -397,6 +433,12 @@ $("logoutBtn").addEventListener("click",async () => {
   channel = null;
   orders = [];
   pendingOrderIds.clear();
+  currentBranch = null;
+
+  $("ordersList").innerHTML = "";
+  $("newCount").textContent = "0";
+  $("prepCount").textContent = "0";
+  $("readyCount").textContent = "0";
 
   await db.auth.signOut();
   showLogin();
@@ -417,9 +459,14 @@ async function startDashboard() {
   subscribeToOrders();
 }
 
-/* تحميل الطلبات */
+/* تحميل طلبات الفرع الحالي فقط */
 
 async function loadOrders(initial=false) {
+  if (!currentBranch) {
+    showMessage("لم يتم تحديد الفرع.",true);
+    return;
+  }
+
   showMessage("جاري تحميل الطلبات...");
 
   const {data,error} = await db
@@ -443,6 +490,7 @@ async function loadOrders(initial=false) {
         flavor
       )
     `)
+    .eq("branch",currentBranch)
     .order("created_at",{ascending:false});
 
   if (error) {
@@ -453,12 +501,14 @@ async function loadOrders(initial=false) {
     return;
   }
 
-  orders = data || [];
+  orders = (data || []).filter(
+    order => order.branch === currentBranch
+  );
 
   syncPendingOrders();
   renderOrders();
 
-  showMessage("تم تحميل الطلبات بنجاح");
+  showMessage("تم تحميل طلبات " + currentBranch + " بنجاح");
 }
 
 /* تحديد الطلبات الجديدة */
@@ -503,7 +553,6 @@ function renderItemCustomizations(item) {
     `);
   }
 
-  /* النكهة المختارة */
   if (item.flavor && String(item.flavor).trim()) {
     parts.push(`
       <div class="custom-info">
@@ -557,7 +606,7 @@ function renderOrders() {
 
   if (!orders.length) {
     list.innerHTML =
-      '<div class="panel muted">لا توجد طلبات حتى الآن ☕</div>';
+      '<div class="panel muted">لا توجد طلبات لهذا الفرع حتى الآن ☕</div>';
     return;
   }
 
@@ -666,6 +715,13 @@ function escapeHTML(value) {
 /* قبول الطلب */
 
 async function acceptOrder(id) {
+  const order = orders.find(o => String(o.id) === String(id));
+
+  if (!order || order.branch !== currentBranch) {
+    alert("هذا الطلب لا يتبع فرعك.");
+    return;
+  }
+
   const button = document.querySelector(
     `button[onclick="acceptOrder('${id}')"]`
   );
@@ -675,14 +731,18 @@ async function acceptOrder(id) {
     button.textContent = "جاري القبول...";
   }
 
-  const {error} = await db
+  const {data,error} = await db
     .from("orders")
     .update({status:"preparing"})
     .eq("id",id)
-    .eq("status","pending");
+    .eq("branch",currentBranch)
+    .eq("status","pending")
+    .select("id");
 
-  if (error) {
-    alert("تعذر قبول الطلب: " + error.message);
+  if (error || !data || data.length === 0) {
+    alert(
+      "تعذر قبول الطلب. تأكد من صلاحيات الفرع وحالة الطلب."
+    );
 
     if (button) {
       button.disabled = false;
@@ -701,19 +761,33 @@ window.acceptOrder = acceptOrder;
 /* تحديث حالة الطلب */
 
 async function updateStatus(id) {
+  const order = orders.find(o => String(o.id) === String(id));
+
+  if (!order || order.branch !== currentBranch) {
+    alert("هذا الطلب لا يتبع فرعك.");
+    return;
+  }
+
   const select = $("status-" + id);
 
   if (!select) return;
 
   const status = select.value;
 
-  const {error} = await db
+  if (!Object.prototype.hasOwnProperty.call(statuses,status)) {
+    alert("حالة الطلب غير صحيحة.");
+    return;
+  }
+
+  const {data,error} = await db
     .from("orders")
     .update({status})
-    .eq("id",id);
+    .eq("id",id)
+    .eq("branch",currentBranch)
+    .select("id");
 
-  if (error) {
-    alert("تعذر تحديث الحالة: " + error.message);
+  if (error || !data || data.length === 0) {
+    alert("تعذر تحديث الحالة: " + (error?.message || "لا توجد صلاحية"));
     return;
   }
 
@@ -730,18 +804,25 @@ function subscribeToOrders() {
     db.removeChannel(channel);
   }
 
+  if (!currentBranch) return;
+
+  const branchFilter = `branch=eq.${currentBranch}`;
+
   channel = db
-    .channel("drp-live-orders")
+    .channel("drp-live-orders-" + currentBranch)
 
     .on(
       "postgres_changes",
       {
         event:"INSERT",
         schema:"public",
-        table:"orders"
+        table:"orders",
+        filter:branchFilter
       },
       async payload => {
-        showMessage("🔔 وصل طلب جديد!");
+        if (payload.new?.branch !== currentBranch) return;
+
+        showMessage("🔔 وصل طلب جديد لفرعك!");
 
         if (
           payload.new?.id &&
@@ -760,9 +841,11 @@ function subscribeToOrders() {
       {
         event:"UPDATE",
         schema:"public",
-        table:"orders"
+        table:"orders",
+        filter:branchFilter
       },
       async payload => {
+        if (payload.new?.branch !== currentBranch) return;
         await loadOrders();
       }
     )
@@ -770,7 +853,7 @@ function subscribeToOrders() {
     .subscribe(status => {
       if (status === "SUBSCRIBED") {
         showMessage(
-          "متصل مباشرة — بانتظار الطلبات الجديدة"
+          "متصل مباشرة — بانتظار طلبات " + currentBranch
         );
       }
 
