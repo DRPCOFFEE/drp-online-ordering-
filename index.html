@@ -557,10 +557,16 @@ const productImageOverrides = {
   "Cold Drinks|Mango Smoothie": "Mango_Smoothie_New.jpeg",
   "Cold Drinks|Iced Tea": "Iced_Tea_New.jpeg",
 
+  "Cold Drinks|Matcha Latte": "matcha latte.jpeg",
+  "Cold Drinks|Strawberry Matcha": "strawberry matcha.jpeg",
+  "Cold Drinks|Mango Matcha": "mango matcha.jpeg",
+  "Cold Drinks|Watermelon": "watermelon.jpeg",
+
   "Cold Coffee|Dark Mocha": "Cold_Dark_Mocha.jpeg",
   "Cold Coffee|Spanish Latte": "Cold_Spanish_Latte.jpeg",
   "Cold Coffee|White Mocha": "Cold_White_Mocha.jpeg",
   "Cold Coffee|Frappe Vanilla": "Frappe_Vanilla_New.jpeg",
+  "Cold Coffee|Salted Caramel": "salted caramel.jpeg",
 
   "Hot Coffee|Espresso": "Espresso_New.jpeg",
   "Hot Coffee|Dark Mocha": "Hot_Dark_Mocha.jpeg",
@@ -568,24 +574,18 @@ const productImageOverrides = {
   "Hot Coffee|Caramel Latte": "Hot_Caramel_Latte.jpeg",
   "Hot Coffee|Hot Choco Marshmallow": "Hot_Chocolate_Marshmallow.jpeg",
   "Hot Coffee|Hot Pistachio": "Hot_Pistachio_New.jpeg",
+  "Hot Coffee|Hot Caramel Macchiato": "hot caramel macchiato.jpeg",
 
   "Hot Coffee|American": "Hot_american.jpeg",
   "Hot Coffee|Americano": "Americano.jpeg",
 
   "Desserts|Choco Ferrero": "Choco_Ferrero.jpeg",
   "Desserts|Lazez Kinder": "Lazez_Kinder_New.jpeg",
-  "Desserts|Lazloz Strawberry": "Lazloz_Strawberry_New.jpeg"
+  "Desserts|Lazloz Strawberry": "Lazloz_Strawberry_New.jpeg",
+  "Desserts|Lazloz Mango": "lazloz mango.jpeg"
 };
 
 function getProductImage(product) {
-  // حذف صورة الماتشا الباردة فقط
-  if (
-    product.cat === "Cold Drinks" &&
-    product.name === "Matcha Latte"
-  ) {
-    return "";
-  }
-
   const key = product.cat + "|" + product.name;
 
   const filename = Object.prototype.hasOwnProperty.call(
