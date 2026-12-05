@@ -569,18 +569,31 @@ const productImageOverrides = {
   "Hot Coffee|Hot Choco Marshmallow": "Hot_Chocolate_Marshmallow.jpeg",
   "Hot Coffee|Hot Pistachio": "Hot_Pistachio_New.jpeg",
 
+  "Hot Coffee|American": "Hot_american.jpeg",
+  "Hot Coffee|Americano": "Americano.jpeg",
+
   "Desserts|Choco Ferrero": "Choco_Ferrero.jpeg",
   "Desserts|Lazez Kinder": "Lazez_Kinder_New.jpeg",
   "Desserts|Lazloz Strawberry": "Lazloz_Strawberry_New.jpeg"
 };
 
 function getProductImage(product) {
-  if (product.cat === "Cold Drinks" && product.name === "Matcha Latte") {
+  // حذف صورة الماتشا الباردة فقط
+  if (
+    product.cat === "Cold Drinks" &&
+    product.name === "Matcha Latte"
+  ) {
     return "";
   }
 
   const key = product.cat + "|" + product.name;
-  const filename = productImageOverrides[key] || productImages[product.name];
+
+  const filename = Object.prototype.hasOwnProperty.call(
+    productImageOverrides,
+    key
+  )
+    ? productImageOverrides[key]
+    : productImages[product.name];
 
   return filename ? encodeURI(filename) : "";
 }
