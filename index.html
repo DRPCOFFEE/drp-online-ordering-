@@ -598,13 +598,6 @@ function getProductImage(product) {
   return filename ? encodeURI(filename) : "";
 }
 
-function getProductImage(product) {
-  const key = product.cat + "|" + product.name;
-  const filename = Object.prototype.hasOwnProperty.call(productImageOverrides, key)
-    ? productImageOverrides[key]
-    : productImages[product.name];
-  return filename ? encodeURI(filename) : "";
-}
 
 function render(){
   renderCategories();
