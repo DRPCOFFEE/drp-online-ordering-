@@ -785,19 +785,25 @@ function confirmCustomization(){
     alert(tr("يرجى اختيار النكهة أولاً","Please select a flavor first"));
     return;
   }
-  const customization={
-    milk_type:rule.milk
-      ? document.getElementById("milkSelect").value
-      : null,
-    syrups:rule.syrups ? getSelectedSyrups() : [],
-    extra_shot:!!rule.shot &&
-      add_strawberry:!!rule.strawberry &&
-  document.getElementById("addStrawberry").checked,
-      document.getElementById("extraShot").checked,
-    special_note:rule.note
-      ? document.getElementById("specialNote").value.trim()
-      : "",
-    flavor
+  const customization = {
+    milk_type: rule.milk
+        ? document.getElementById("milkSelect").value
+        : null,
+
+    syrups: rule.syrups ? getSelectedSyrups() : [],
+
+    extra_shot: !!rule.shot &&
+        document.getElementById("extraShot").checked,
+
+    add_strawberry: !!rule.strawberry &&
+        document.getElementById("addStrawberry").checked,
+
+    special_note: rule.note
+        ? document.getElementById("specialNote").value.trim()
+        : "",
+
+    flavor: flavor
+};
   };
   closeCustomModal();
   addItemToCart(index,customization);
