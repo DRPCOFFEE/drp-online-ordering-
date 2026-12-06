@@ -665,10 +665,11 @@ function addToCart(i){
   resetCustomization();
   document.getElementById("milkSection")
     .classList.toggle("hidden",!rule.milk);
-  document.getElementById("flavorSection")
-    document.getElementById("strawberrySection")
-  .classList.toggle("hidden",!rule.strawberry);
-    .classList.toggle("hidden",!rule.flavor);
+document.getElementById("flavorSection")
+    .classList.toggle("hidden", !rule.flavor);
+
+document.getElementById("strawberrySection")
+    .classList.toggle("hidden", !rule.strawberry);
   document.getElementById("syrupSection")
     .classList.toggle("hidden",!rule.syrups || !rule.syrups.length);
   document.getElementById("shotSection")
