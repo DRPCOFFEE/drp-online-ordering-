@@ -221,6 +221,17 @@ placeholder="ابحث عن منتج..." oninput="render()">
         <option value="">اختر النكهة</option>
       </select>
     </div>
+    <div class="custom-section hidden" id="strawberrySection">
+  <h4 id="strawberryHeading">🍓 Add Strawberry</h4>
+  <label class="custom-option">
+    <span>Add Strawberry</span>
+    <span style="display:flex;align-items:center;gap:9px">
+      <small>+0.50 JD</small>
+      <input type="checkbox" id="addStrawberry"
+        onchange="updateCustomizationPrice()">
+    </span>
+  </label>
+</div>
     <div class="custom-section hidden" id="syrupSection">
       <h4 id="syrupHeading">🍯 إضافات السيرب</h4>
       <div class="option-list" id="syrupOptions"></div>
@@ -260,6 +271,7 @@ let pendingProductIndex = null;
 let toastTimer = null;
 const SYRUP_PRICE = 0.50;
 const EXTRA_SHOT_PRICE = 0.50;
+  const STRAWBERRY_PRICE = 0.50;
 const products = [
   {name:"Strawberry Refresher",price:2.50,cat:"Cold Drinks"},
   {name:"Peach Refresher",price:2.50,cat:"Cold Drinks"},
@@ -348,6 +360,12 @@ const FULL = {
   note:true
 };
 const customizationRules = {
+  "Desserts|Lazez Small": {
+    strawberry:true
+  },
+  "Desserts|Lazez Large": {
+    strawberry:true
+  },
   "Cold Drinks|Iced Tea": {
     flavor:true
   },
@@ -457,9 +475,10 @@ function getMilkExtra(milk){
 function getItemUnitPrice(item){
   const product=products[item.id];
   return product.price+
-    getMilkExtra(item.milk_type)+
-    (item.syrups || []).length*SYRUP_PRICE+
-    (item.extra_shot?EXTRA_SHOT_PRICE:0);
+  getMilkExtra(item.milk_type)+
+  (item.syrups || []).length*SYRUP_PRICE+
+  (item.extra_shot?EXTRA_SHOT_PRICE:0)+
+  (item.add_strawberry?STRAWBERRY_PRICE:0);
 }
 function milkLabel(milk){
   if(lang==="en"){
@@ -548,7 +567,8 @@ const productImages = {
   "Hot Chocolate": "Hot_Chocolate_01.jpeg",
   "Hot Choco Marshmallow": "Hot_Choco_Marshmallow_01.jpeg",
   "Matcha Latte": "Matcha_Latte_01.jpeg",
-  "Hot Pistachio": "Hot_Pistachio.jpeg"
+"Hot Coffee|Hot Pistachio": "hot pistachio.jpeg",
+"Hot Coffee|Matcha Latte": "hot matcha latte.jpeg",
 };
 
 // الصور الجديدة حسب القسم واسم المنتج
@@ -646,6 +666,8 @@ function addToCart(i){
   document.getElementById("milkSection")
     .classList.toggle("hidden",!rule.milk);
   document.getElementById("flavorSection")
+    document.getElementById("strawberrySection")
+  .classList.toggle("hidden",!rule.strawberry);
     .classList.toggle("hidden",!rule.flavor);
   document.getElementById("syrupSection")
     .classList.toggle("hidden",!rule.syrups || !rule.syrups.length);
@@ -664,6 +686,7 @@ function resetCustomization(){
   document.getElementById("milkSelect").value="حليب عادي";
   document.getElementById("flavorSelect").value="";
   document.getElementById("extraShot").checked=false;
+  document.getElementById("addStrawberry").checked=false;
   document.getElementById("specialNote").value="";
   document.querySelectorAll(".syrup-checkbox").forEach(input=>{
     input.checked=false;
@@ -734,10 +757,14 @@ function updateCustomizationPrice(){
   const selectedSyrups=getSelectedSyrups();
   const extraShot=!!rule.shot &&
     document.getElementById("extraShot").checked;
-  const price=product.price+
-    getMilkExtra(milk)+
-    selectedSyrups.length*SYRUP_PRICE+
-    (extraShot?EXTRA_SHOT_PRICE:0);
+  const addStrawberry=!!rule.strawberry &&
+  document.getElementById("addStrawberry").checked;
+
+const price=product.price+
+  getMilkExtra(milk)+
+  selectedSyrups.length*SYRUP_PRICE+
+  (extraShot?EXTRA_SHOT_PRICE:0)+
+  (addStrawberry?STRAWBERRY_PRICE:0);
   document.getElementById("customPrice").textContent=money(price);
 }
 function closeCustomModal(){
@@ -763,6 +790,8 @@ function confirmCustomization(){
       : null,
     syrups:rule.syrups ? getSelectedSyrups() : [],
     extra_shot:!!rule.shot &&
+      add_strawberry:!!rule.strawberry &&
+  document.getElementById("addStrawberry").checked,
       document.getElementById("extraShot").checked,
     special_note:rule.note
       ? document.getElementById("specialNote").value.trim()
@@ -778,10 +807,12 @@ function addItemToCart(i,custom){
     milk_type:null,
     syrups:[],
     extra_shot:false,
+    add_strawberry:false,
     special_note:"",
     flavor:null
   };
   const key=JSON.stringify({
+    add_strawberry:customization.add_strawberry,
     id:i,
     milk_type:customization.milk_type,
     syrups:customization.syrups,
@@ -799,6 +830,7 @@ function addItemToCart(i,custom){
       milk_type:customization.milk_type,
       syrups:[...customization.syrups],
       extra_shot:customization.extra_shot,
+      add_strawberry:!!customization.add_strawberry,
       special_note:customization.special_note,
       flavor:customization.flavor,
       key
@@ -845,6 +877,9 @@ function getCartCustomizationHTML(item){
   if(item.extra_shot){
     details.push("Extra Shot");
   }
+  if(item.add_strawberry){
+  details.push("Add Strawberry 🍓 (+0.50 JD)");
+}
   if(item.special_note){
     details.push(`${tr("ملاحظة: ","Note: ")}${item.special_note}`);
   }
@@ -953,6 +988,7 @@ async function checkout(){
     milk_type:x.milk_type,
     syrups:x.syrups || [],
     extra_shot:!!x.extra_shot,
+    add_strawberry:!!x.add_strawberry,
     special_note:x.special_note || "",
     flavor:x.flavor || null
   }));
