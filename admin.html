@@ -120,6 +120,12 @@ input {
   margin-top:5px;
   line-height:1.8;
 }
+.strawberry-info {
+  color:#ff9bb5;
+  font-size:15px;
+  font-weight:bold;
+  margin-top:7px;
+}
 .note-info {
   margin-top:9px;
   padding:10px 12px;
@@ -479,6 +485,7 @@ async function loadOrders(initial=false) {
       total,
       status,
       created_at,
+      pickup_after_minutes,
       order_items (
         product_name,
         quantity,
@@ -487,7 +494,8 @@ async function loadOrders(initial=false) {
         syrups,
         extra_shot,
         special_note,
-        flavor
+        flavor,
+        add_strawberry
       )
     `)
     .eq("branch",currentBranch)
@@ -558,6 +566,16 @@ function renderItemCustomizations(item) {
       <div class="custom-info">
         🍓 النكهة:
         ${escapeHTML(item.flavor)}
+      </div>
+    `);
+  }
+
+  /* الفراولة الإضافية */
+
+  if (item.add_strawberry === true) {
+    parts.push(`
+      <div class="strawberry-info">
+        🍓 فراولة إضافية (+0.50 JD)
       </div>
     `);
   }
@@ -635,6 +653,17 @@ function renderOrders() {
           <div>📞 الهاتف: ${escapeHTML(order.customer_phone)}</div>
           <div>📍 الفرع: ${escapeHTML(order.branch)}</div>
           <div>🕒 ${escapeHTML(date)}</div>
+
+          ${
+            order.pickup_after_minutes
+            ? `
+              <div>
+                ⏱️ موعد الاستلام:
+                بعد ${escapeHTML(order.pickup_after_minutes)} دقائق
+              </div>
+            `
+            : ""
+          }
         </div>
 
         <div class="items">
