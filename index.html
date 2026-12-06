@@ -548,12 +548,9 @@ const productImages = {
   "Hot Chocolate": "Hot_Chocolate_01.jpeg",
   "Hot Choco Marshmallow": "Hot_Choco_Marshmallow_01.jpeg",
   "Matcha Latte": "Matcha_Latte_01.jpeg",
-  "Hot Coffee|Matcha Latte": "hot matcha latte1.jpeg",
-"Hot Coffee|Hot Pistachio": "hot pistachio1.jpeg",
-
+  "Hot Pistachio": "Hot_Pistachio.jpeg"
 };
 
-// الصور الجديدة حسب القسم واسم المنتج
 const productImageOverrides = {
   "Cold Drinks|Peach Refresher": "Peach_Refresher_New.jpeg",
   "Cold Drinks|Mango Smoothie": "Mango_Smoothie_New.jpeg",
@@ -575,7 +572,8 @@ const productImageOverrides = {
   "Hot Coffee|White Mocha": "Hot_White_Mocha.jpeg",
   "Hot Coffee|Caramel Latte": "Hot_Caramel_Latte.jpeg",
   "Hot Coffee|Hot Choco Marshmallow": "Hot_Chocolate_Marshmallow.jpeg",
-  "Hot Coffee|Hot Pistachio": "Hot_Pistachio_New.jpeg",
+  "Hot Coffee|Hot Pistachio": "hot pistachio1.jpeg",
+  "Hot Coffee|Matcha Latte": "hot matcha latte1.jpeg",
   "Hot Coffee|Hot Caramel Macchiato": "hot caramel macchiato.jpeg",
 
   "Hot Coffee|American": "Hot_american.jpeg",
@@ -586,6 +584,19 @@ const productImageOverrides = {
   "Desserts|Lazloz Strawberry": "Lazloz_Strawberry_New.jpeg",
   "Desserts|Lazloz Mango": "lazloz mango.jpeg"
 };
+
+function getProductImage(product) {
+  const key = product.cat + "|" + product.name;
+
+  const filename = Object.prototype.hasOwnProperty.call(
+    productImageOverrides,
+    key
+  )
+    ? productImageOverrides[key]
+    : productImages[product.name];
+
+  return filename ? encodeURI(filename) : "";
+}
 
 function getProductImage(product) {
   const key = product.cat + "|" + product.name;
