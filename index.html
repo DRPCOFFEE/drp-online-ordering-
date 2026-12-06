@@ -1,355 +1,4 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<title>DRP Coffee | Order Online</title>
-<style>
-:root {
-  --bg:#160b20;
-  --card:#281435;
-  --purple:#7139a0;
-  --light:#b98add;
-  --white:#fff;
-  --muted:#c4b5ce;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;font-family:Arial,sans-serif;
-  background:linear-gradient(145deg,#160b20,#301044);
-  color:var(--white);
-}
-header{
-  padding:25px 18px;text-align:center;
-  background:linear-gradient(135deg,#301044,#7139a0);
-  border-radius:0 0 28px 28px;
-}
-.logo{font-size:38px;font-weight:900;letter-spacing:3px}
-header p{color:#eee;margin:8px 0}
-.top{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:15px;max-width:1000px;margin:auto;
-}
-button{border:0;cursor:pointer;font-weight:bold;border-radius:12px}
-button:disabled{opacity:.6;cursor:not-allowed}
-.lang{background:#fff;color:#301044;padding:10px 15px}
-.search{
-  display:block;width:calc(100% - 30px);max-width:970px;
-  margin:5px auto 18px;padding:14px;border-radius:12px;
-  border:1px solid #69447e;background:#281435;color:white;
-  font-size:16px;outline:none;
-}
-.categories{
-  display:flex;gap:9px;overflow-x:auto;padding:5px 15px 15px;
-  max-width:1000px;margin:auto;
-}
-.cat{flex-shrink:0;padding:11px 17px;background:#281435;color:white}
-.cat.active{background:#7139a0}
-h2{max-width:970px;margin:20px auto 12px;padding:0 15px}
-.menu{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
-  gap:13px;max-width:1000px;padding:12px 15px;margin:auto;
-}
-.item{
-  background:linear-gradient(145deg,#321b40,#24112f);
-  border:1px solid #57366b;border-radius:17px;padding:16px 13px;
-  display:flex;flex-direction:column;min-height:145px;
-}
-.item-image{
-  width:100%;
-  aspect-ratio:1 / 1;
-  object-fit:cover;
-  border-radius:12px;
-  margin-bottom:12px;
-  display:block;
-}
-.item h3{font-size:15px;margin:0 0 10px}
-.price{color:#d9b6f4;font-size:17px;font-weight:bold;margin-top:auto}
-.add{
-  background:#7139a0;color:white;padding:10px;margin-top:12px;
-  transition:background .2s,transform .15s;
-}
-.add:active{transform:scale(.97)}
-.cart{
-  max-width:970px;margin:20px auto;padding:18px;background:#281435;
-  border:1px solid #68447b;border-radius:18px;
-}
-.cart h2{
-  margin:0 0 15px;padding:0;display:flex;align-items:center;
-  flex-wrap:wrap;gap:8px;
-}
-.cart-count{
-  display:inline-flex;justify-content:center;align-items:center;
-  min-width:27px;height:27px;padding:0 8px;background:#7139a0;
-  color:white;font-size:13px;border-radius:20px;direction:ltr;
-}
-.cart-row{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px;padding:12px 0;border-bottom:1px solid #493052;
-}
-.cart-product{min-width:0;flex:1}
-.cart-product small{
-  display:block;color:#d9b6f4;margin-top:5px;line-height:1.7;
-}
-.qty{white-space:nowrap}
-.qty button{background:#7139a0;color:white;padding:5px 10px;margin:0 3px}
-.total{font-size:21px;font-weight:bold;color:#d9b6f4;margin:18px 0}
-.checkout{
-  width:100%;background:#fff;color:#301044;padding:15px;font-size:16px;
-}
-.empty{text-align:center;color:#c4b5ce}
-footer{text-align:center;padding:25px;color:#bda9c9;font-size:13px}
-.toast{
-  position:fixed;bottom:25px;left:50%;
-  transform:translate(-50%,20px);
-  background:linear-gradient(135deg,#7139a0,#542477);
-  color:#fff;padding:14px 22px;border-radius:14px;
-  box-shadow:0 8px 25px #0008;font-weight:bold;z-index:2000;
-  opacity:0;visibility:hidden;transition:all .25s ease;
-  text-align:center;width:max-content;max-width:90%;pointer-events:none;
-}
-.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.modal{
-  display:none;position:fixed;inset:0;z-index:1000;
-  background:rgba(0,0,0,.78);align-items:center;
-  justify-content:center;padding:15px;
-}
-.modal.show{display:flex}
-.modal-content{
-  width:100%;max-width:430px;max-height:90vh;overflow-y:auto;
-  background:linear-gradient(145deg,#321b40,#24112f);
-  border:1px solid #8055a0;border-radius:20px;padding:22px;
-  box-shadow:0 15px 50px #0008;
-}
-.modal-content h3{margin:0 0 8px;font-size:20px}
-.modal-content p{
-  color:#c4b5ce;margin:0 0 17px;font-size:14px;line-height:1.7;
-}
-.custom-section{margin:17px 0}
-.custom-section h4{margin:0 0 10px;color:#e8d4f5;font-size:15px}
-.custom-select{
-  width:100%;padding:13px;border-radius:12px;
-  border:1px solid #8055a0;background:#160b20;color:white;font-size:15px;
-}
-.option-list{display:grid;gap:9px}
-.custom-option{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;background:#1d1027;border:1px solid #503060;
-  border-radius:11px;padding:12px;cursor:pointer;
-}
-.custom-option span{line-height:1.5}
-.custom-option small{color:#d5a9f4;white-space:nowrap}
-.custom-option input{
-  width:19px;height:19px;accent-color:#a66bd1;flex-shrink:0;
-}
-.note-input{
-  width:100%;min-height:85px;resize:vertical;padding:13px;
-  border-radius:12px;border:1px solid #8055a0;
-  background:#160b20;color:white;font:inherit;outline:none;
-}
-.note-input::placeholder{color:#a995b5}
-.modal-price{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px;margin:17px 0;padding:13px;border-radius:12px;
-  background:#1d1027;color:#e5c9f7;font-weight:bold;
-}
-.modal-actions{
-  display:flex;gap:10px;position:sticky;bottom:-22px;
-  padding:12px 0 0;background:#291635;
-}
-.modal-actions button{flex:1;padding:14px}
-.confirm-custom{background:#7139a0;color:white}
-.cancel-custom{background:#493052;color:white}
-.hidden{display:none!important}
-@media(max-width:550px){
-  .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cart-row{align-items:flex-start}
-}
-</style>
-</head>
-<body>
-<header>
-  <div class="logo">DRP</div>
-  <p>COFFEE BAR · ORDER ONLINE</p>
-  <p id="subtitle">اطلب قهوتك المفضلة</p>
-</header>
-<div class="top">
-  <strong id="menuTitle">قائمة المشروبات</strong>
-  <button class="lang" onclick="toggleLang()">EN / AR</button>
-</div>
-<input class="search" id="search"
-placeholder="ابحث عن منتج..." oninput="render()">
-<div class="categories" id="categories"></div>
-<div class="toast" id="cartToast" role="status" aria-live="polite"></div>
-<div class="menu" id="menu"></div>
-<div class="cart" id="cart">
-  <h2>
-    <span id="cartHeading">سلة الطلبات 🛒</span>
-    <span class="cart-count" id="cartCount">0</span>
-  </h2>
-  <div id="cartItems"></div>
-  <div class="total" id="total">المجموع: 0.00 JD</div>
-  <div style="margin-bottom:15px">
-    <input id="customerName" placeholder="اسم الزبون"
-      style="width:100%;padding:13px;margin-bottom:10px;border-radius:10px">
-    <input id="customerPhone" placeholder="رقم الهاتف" type="tel"
-      style="width:100%;padding:13px;margin-bottom:10px;border-radius:10px">
-    <select id="branch" style="width:100%;padding:13px;border-radius:10px">
-      <option value="">اختر الفرع</option>
-      <option value="DRP شارع المدينة">DRP شارع المدينة</option>
-      <option value="DRP شارع عبدالله غوشة">DRP شارع عبدالله غوشة</option>
-    </select>
-  </div>
-  <button class="checkout" onclick="checkout()" id="checkoutBtn">
-    تأكيد الطلب
-  </button>
-</div>
-<footer>DRP COFFEE · THANK YOU FOR CHOOSING US ☕</footer>
-<div class="modal" id="customModal">
-  <div class="modal-content">
-    <h3 id="customTitle">تخصيص المشروب ☕</h3>
-    <p id="customSubtitle">اختار الإضافات اللي بتحبها</p>
-    <div class="custom-section hidden" id="milkSection">
-      <h4 id="milkHeading">🥛 نوع الحليب</h4>
-      <select id="milkSelect" class="custom-select"
-        onchange="updateCustomizationPrice()"></select>
-    </div>
-    <div class="custom-section hidden" id="flavorSection">
-      <h4 id="flavorHeading">🍓 اختر النكهة</h4>
-      <select id="flavorSelect" class="custom-select">
-        <option value="">اختر النكهة</option>
-      </select>
-    </div>
-    <div class="custom-section hidden" id="strawberrySection">
-  <h4 id="strawberryHeading">🍓 Add Strawberry</h4>
-  <label class="custom-option">
-    <span>Add Strawberry</span>
-    <span style="display:flex;align-items:center;gap:9px">
-      <small>+0.50 JD</small>
-      <input type="checkbox" id="addStrawberry"
-        onchange="updateCustomizationPrice()">
-    </span>
-  </label>
-</div>
-    <div class="custom-section hidden" id="syrupSection">
-      <h4 id="syrupHeading">🍯 إضافات السيرب</h4>
-      <div class="option-list" id="syrupOptions"></div>
-    </div>
-    <div class="custom-section hidden" id="shotSection">
-      <h4 id="shotHeading">☕ الإسبريسو</h4>
-      <label class="custom-option">
-        <span id="shotLabel">Extra Shot</span>
-        <span style="display:flex;align-items:center;gap:9px">
-          <small>+0.50 JD</small>
-          <input type="checkbox" id="extraShot"
-            onchange="updateCustomizationPrice()">
-        </span>
-      </label>
-    </div>
-    <div class="custom-section hidden" id="noteSection">
-      <h4 id="noteHeading">📝 ملاحظة للباريستا (اختياري)</h4>
-      <textarea id="specialNote" class="note-input"
-        maxlength="500"
-        placeholder="مثلاً: سكر قليل، بدون ثلج..."></textarea>
-    </div>
-    <div class="modal-price">
-      <span id="priceLabel">السعر النهائي</span>
-      <span id="customPrice">0.00 JD</span>
-    </div>
-    <div class="modal-actions">
-      <button class="cancel-custom" onclick="closeCustomModal()" id="cancelCustom">إلغاء</button>
-      <button class="confirm-custom" onclick="confirmCustomization()" id="confirmCustom">إضافة للسلة</button>
-    </div>
-  </div>
-</div>
-<script>
-let lang = "ar";
-let category = "All";
-let cart = [];
-let pendingProductIndex = null;
-let toastTimer = null;
-const SYRUP_PRICE = 0.50;
-const EXTRA_SHOT_PRICE = 0.50;
-  const STRAWBERRY_PRICE = 0.50;
-const products = [
-  {name:"Strawberry Refresher",price:2.50,cat:"Cold Drinks"},
-  {name:"Peach Refresher",price:2.50,cat:"Cold Drinks"},
-  {name:"Strawberry Smoothie",price:3.00,cat:"Cold Drinks"},
-  {name:"Passion Fruit Smoothie",price:3.00,cat:"Cold Drinks"},
-  {name:"Mango Smoothie",price:3.00,cat:"Cold Drinks"},
-  {name:"Blue Curacao",price:2.50,cat:"Cold Drinks"},
-  {name:"Mojito Red Bull",price:3.50,cat:"Cold Drinks"},
-  {name:"Iced Tea",price:2.00,cat:"Cold Drinks"},
-  {name:"Matcha Latte",price:3.00,cat:"Cold Drinks"},
-  {name:"Strawberry Matcha",price:3.50,cat:"Cold Drinks"},
-  {name:"Strawberry Lemonade",price:2.25,cat:"Cold Drinks"},
-  {name:"Mango Matcha",price:3.50,cat:"Cold Drinks"},
-  {name:"Watermelon",price:2.00,cat:"Cold Drinks"},
-  {name:"Iced Chocolate",price:2.50,cat:"Cold Drinks"},
-  {name:"Crunch Cookies",price:2.75,cat:"Desserts"},
-  {name:"Choco Ferrero",price:3.50,cat:"Desserts"},
-  {name:"Lazez Kinder",price:2.75,cat:"Desserts"},
-  {name:"Tiramisu",price:2.00,cat:"Desserts"},
-  {name:"Lazez Pistachio",price:2.50,cat:"Desserts"},
-  {name:"Lazez Strawberry",price:2.50,cat:"Desserts"},
-  {name:"Lazez Blueberry",price:2.50,cat:"Desserts"},
-  {name:"Lazez Lotus",price:2.50,cat:"Desserts"},
-  {name:"Lazez Small",price:3.00,cat:"Desserts"},
-  {name:"Lazez Large",price:5.00,cat:"Desserts"},
-  {name:"Lazloz Strawberry",price:3.00,cat:"Desserts"},
-  {name:"Lazloz Mango",price:3.00,cat:"Desserts"},
-  {name:"Watermelon Crunch",price:2.00,cat:"Desserts"},
-  {name:"V60",price:3.00,cat:"Cold Coffee"},
-  {name:"Iced Americano",price:1.50,cat:"Cold Coffee"},
-  {name:"Milkshake Coffee",price:3.25,cat:"Cold Coffee"},
-  {name:"Milkshake Caramel",price:3.25,cat:"Cold Coffee"},
-  {name:"Iced Latte",price:2.00,cat:"Cold Coffee"},
-  {name:"Spanish Latte",price:2.25,cat:"Cold Coffee"},
-  {name:"Pistachio Latte",price:2.25,cat:"Cold Coffee"},
-  {name:"Caramel Latte",price:2.25,cat:"Cold Coffee"},
-  {name:"Caramel Macchiato",price:2.75,cat:"Cold Coffee"},
-  {name:"Dark Mocha",price:2.75,cat:"Cold Coffee"},
-  {name:"White Mocha",price:2.75,cat:"Cold Coffee"},
-  {name:"Matcha Frappe",price:3.00,cat:"Cold Coffee"},
-  {name:"Frappe Vanilla",price:3.50,cat:"Cold Coffee"},
-  {name:"Frappe Chocolate",price:3.50,cat:"Cold Coffee"},
-  {name:"Frappe Caramel",price:3.50,cat:"Cold Coffee"},
-  {name:"Salted Caramel",price:2.50,cat:"Cold Coffee"},
-  {name:"Espresso",price:1.00,cat:"Hot Coffee"},
-  {name:"Turkish Coffee",price:1.00,cat:"Hot Coffee"},
-  {name:"American",price:1.50,cat:"Hot Coffee"},
-  {name:"Flat White",price:2.00,cat:"Hot Coffee"},
-  {name:"Americano",price:1.50,cat:"Hot Coffee"},
-  {name:"Cinnamon Spice Latte",price:2.50,cat:"Hot Coffee"},
-  {name:"Coffee Latte",price:2.00,cat:"Hot Coffee"},
-  {name:"Spanish Latte",price:2.25,cat:"Hot Coffee"},
-  {name:"Caramel Latte",price:2.25,cat:"Hot Coffee"},
-  {name:"Dark Mocha",price:2.75,cat:"Hot Coffee"},
-  {name:"White Mocha",price:2.75,cat:"Hot Coffee"},
-  {name:"Cappuccino",price:1.75,cat:"Hot Coffee"},
-  {name:"V60",price:3.00,cat:"Hot Coffee"},
-  {name:"Hot Chocolate",price:2.00,cat:"Hot Coffee"},
-  {name:"Hot Choco Marshmallow",price:2.50,cat:"Hot Coffee"},
-  {name:"Matcha Latte",price:3.00,cat:"Hot Coffee"},
-  {name:"Hot Pistachio",price:2.25,cat:"Hot Coffee"},
-  {name:"Hot Caramel Macchiato",price:2.75,cat:"Hot Coffee"}
-];
-const categories = ["All","Cold Drinks","Cold Coffee","Hot Coffee","Desserts"];
-const milkTypes = [
-  "حليب عادي",
-  "حليب خالي الدسم",
-  "حليب شوفان",
-  "حليب اللوز",
-  "حليب خالي اللاكتوز"
-];
-const syrups = [
-  {name:"Caramel",ar:"كراميل"},
-  {name:"Vanilla",ar:"فانيلا"},
-  {name:"Hazelnut",ar:"بندق"}
-];
-const flavors = [
-  {name:"Peach",ar:"خوخ"},
+{name:"Peach",ar:"خوخ"},
   {name:"Passion Fruit",ar:"باشن فروت"},
   {name:"Raspberry",ar:"رازبري"}
 ];
@@ -360,12 +9,8 @@ const FULL = {
   note:true
 };
 const customizationRules = {
-  "Desserts|Lazez Small": {
-    strawberry:true
-  },
-  "Desserts|Lazez Large": {
-    strawberry:true
-  },
+  "Desserts|Lazez Small": { strawberry:true },
+  "Desserts|Lazez Large": { strawberry:true },
   "Cold Drinks|Iced Tea": {
     flavor:true
   },
@@ -475,10 +120,10 @@ function getMilkExtra(milk){
 function getItemUnitPrice(item){
   const product=products[item.id];
   return product.price+
-  getMilkExtra(item.milk_type)+
-  (item.syrups || []).length*SYRUP_PRICE+
-  (item.extra_shot?EXTRA_SHOT_PRICE:0)+
-  (item.add_strawberry?STRAWBERRY_PRICE:0);
+    getMilkExtra(item.milk_type)+
+    (item.syrups || []).length*SYRUP_PRICE+
+    (item.extra_shot?EXTRA_SHOT_PRICE:0)+
+    (item.add_strawberry?STRAWBERRY_PRICE:0);
 }
 function milkLabel(milk){
   if(lang==="en"){
@@ -566,9 +211,7 @@ const productImages = {
   "Cappuccino": "Cappuccino_01.jpeg",
   "Hot Chocolate": "Hot_Chocolate_01.jpeg",
   "Hot Choco Marshmallow": "Hot_Choco_Marshmallow_01.jpeg",
-  "Matcha Latte": "Matcha_Latte_01.jpeg",
-"Hot Coffee|Hot Pistachio": "hot pistachio.jpeg",
-"Hot Coffee|Matcha Latte": "hot matcha latte.jpeg",
+  "Matcha Latte": "Matcha_Latte_01.jpeg"
 };
 
 // الصور الجديدة حسب القسم واسم المنتج
@@ -576,18 +219,15 @@ const productImageOverrides = {
   "Cold Drinks|Peach Refresher": "Peach_Refresher_New.jpeg",
   "Cold Drinks|Mango Smoothie": "Mango_Smoothie_New.jpeg",
   "Cold Drinks|Iced Tea": "Iced_Tea_New.jpeg",
-
   "Cold Drinks|Matcha Latte": "matcha latte.jpeg",
   "Cold Drinks|Strawberry Matcha": "strawberry matcha.jpeg",
   "Cold Drinks|Mango Matcha": "mango matcha.jpeg",
   "Cold Drinks|Watermelon": "watermelon.jpeg",
-
   "Cold Coffee|Dark Mocha": "Cold_Dark_Mocha.jpeg",
   "Cold Coffee|Spanish Latte": "Cold_Spanish_Latte.jpeg",
   "Cold Coffee|White Mocha": "Cold_White_Mocha.jpeg",
   "Cold Coffee|Frappe Vanilla": "Frappe_Vanilla_New.jpeg",
   "Cold Coffee|Salted Caramel": "salted caramel.jpeg",
-
   "Hot Coffee|Espresso": "Espresso_New.jpeg",
   "Hot Coffee|Dark Mocha": "Hot_Dark_Mocha.jpeg",
   "Hot Coffee|White Mocha": "Hot_White_Mocha.jpeg",
@@ -595,10 +235,8 @@ const productImageOverrides = {
   "Hot Coffee|Hot Choco Marshmallow": "Hot_Chocolate_Marshmallow.jpeg",
   "Hot Coffee|Hot Pistachio": "Hot_Pistachio_New.jpeg",
   "Hot Coffee|Hot Caramel Macchiato": "hot caramel macchiato.jpeg",
-
   "Hot Coffee|American": "Hot_american.jpeg",
   "Hot Coffee|Americano": "Americano.jpeg",
-
   "Desserts|Choco Ferrero": "Choco_Ferrero.jpeg",
   "Desserts|Lazez Kinder": "Lazez_Kinder_New.jpeg",
   "Desserts|Lazloz Strawberry": "Lazloz_Strawberry_New.jpeg",
@@ -607,17 +245,11 @@ const productImageOverrides = {
 
 function getProductImage(product) {
   const key = product.cat + "|" + product.name;
-
-  const filename = Object.prototype.hasOwnProperty.call(
-    productImageOverrides,
-    key
-  )
+  const filename = Object.prototype.hasOwnProperty.call(productImageOverrides, key)
     ? productImageOverrides[key]
     : productImages[product.name];
-
   return filename ? encodeURI(filename) : "";
 }
-
 
 function render(){
   renderCategories();
@@ -665,11 +297,10 @@ function addToCart(i){
   resetCustomization();
   document.getElementById("milkSection")
     .classList.toggle("hidden",!rule.milk);
-document.getElementById("flavorSection")
-    .classList.toggle("hidden", !rule.flavor);
-
-document.getElementById("strawberrySection")
-    .classList.toggle("hidden", !rule.strawberry);
+  document.getElementById("flavorSection")
+    .classList.toggle("hidden",!rule.flavor);
+  document.getElementById("strawberrySection")
+    .classList.toggle("hidden",!rule.strawberry);
   document.getElementById("syrupSection")
     .classList.toggle("hidden",!rule.syrups || !rule.syrups.length);
   document.getElementById("shotSection")
@@ -699,6 +330,10 @@ function updateCustomizationLanguage(){
     tr("🥛 نوع الحليب","🥛 Milk type");
   document.getElementById("flavorHeading").textContent=
     tr("🍓 اختر النكهة","🍓 Choose flavor");
+  document.getElementById("strawberryHeading").textContent=
+    tr("🍓 إضافة الفراولة","🍓 Strawberry addition");
+  document.getElementById("strawberryLabel").textContent=
+    tr("إضافة فراولة","Add Strawberry");
   document.getElementById("syrupHeading").textContent=
     tr("🍯 إضافات السيرب","🍯 Syrup additions");
   document.getElementById("shotHeading").textContent=
@@ -713,7 +348,7 @@ function updateCustomizationLanguage(){
     tr("السعر النهائي","Final price");
   document.getElementById("cancelCustom").textContent=
     tr("إلغاء","Cancel");
-  document.getElementById("confirmCustom").textContent=
+    document.getElementById("confirmCustom").textContent=
     tr("إضافة للسلة","Add to cart");
   document.getElementById("milkSelect").innerHTML=milkTypes.map(m=>{
     const extra=getMilkExtra(m);
@@ -759,13 +394,12 @@ function updateCustomizationPrice(){
   const extraShot=!!rule.shot &&
     document.getElementById("extraShot").checked;
   const addStrawberry=!!rule.strawberry &&
-  document.getElementById("addStrawberry").checked;
-
-const price=product.price+
-  getMilkExtra(milk)+
-  selectedSyrups.length*SYRUP_PRICE+
-  (extraShot?EXTRA_SHOT_PRICE:0)+
-  (addStrawberry?STRAWBERRY_PRICE:0);
+    document.getElementById("addStrawberry").checked;
+  const price=product.price+
+    getMilkExtra(milk)+
+    selectedSyrups.length*SYRUP_PRICE+
+    (extraShot?EXTRA_SHOT_PRICE:0)+
+    (addStrawberry?STRAWBERRY_PRICE:0);
   document.getElementById("customPrice").textContent=money(price);
 }
 function closeCustomModal(){
@@ -785,29 +419,23 @@ function confirmCustomization(){
     alert(tr("يرجى اختيار النكهة أولاً","Please select a flavor first"));
     return;
   }
-  const customization = {
-    milk_type: rule.milk
-        ? document.getElementById("milkSelect").value
-        : null,
-
-    syrups: rule.syrups ? getSelectedSyrups() : [],
-
-    extra_shot: !!rule.shot &&
-        document.getElementById("extraShot").checked,
-
-    add_strawberry: !!rule.strawberry &&
-        document.getElementById("addStrawberry").checked,
-
-    special_note: rule.note
-        ? document.getElementById("specialNote").value.trim()
-        : "",
-
-    flavor: flavor
-};
+  const customization={
+    milk_type:rule.milk
+      ? document.getElementById("milkSelect").value
+      : null,
+    syrups:rule.syrups ? getSelectedSyrups() : [],
+    extra_shot:!!rule.shot &&
+      document.getElementById("extraShot").checked,
+    add_strawberry:!!rule.strawberry &&
+      document.getElementById("addStrawberry").checked,
+    special_note:rule.note
+      ? document.getElementById("specialNote").value.trim()
+      : "",
+    flavor
   };
   closeCustomModal();
   addItemToCart(index,customization);
-
+}
   /* إضافة المنتج للسلة */
 function addItemToCart(i,custom){
   const customization=custom || {
@@ -819,8 +447,8 @@ function addItemToCart(i,custom){
     flavor:null
   };
   const key=JSON.stringify({
-    add_strawberry:customization.add_strawberry,
     id:i,
+    add_strawberry:!!customization.add_strawberry,
     milk_type:customization.milk_type,
     syrups:customization.syrups,
     extra_shot:customization.extra_shot,
@@ -846,7 +474,6 @@ function addItemToCart(i,custom){
   renderCart();
   showCartToast();
 }
-/* رسالة نجاح الإضافة */
 function showCartToast(){
   const toast=document.getElementById("cartToast");
   toast.textContent=tr(
@@ -859,7 +486,6 @@ function showCartToast(){
     toast.classList.remove("show");
   },2000);
 }
-/* تغيير الكمية */
 function changeQty(index,n){
   const item=cart[index];
   if(!item)return;
@@ -867,7 +493,6 @@ function changeQty(index,n){
   if(item.qty<=0)cart.splice(index,1);
   renderCart();
 }
-/* تفاصيل التخصيص في السلة */
 function getCartCustomizationHTML(item){
   const details=[];
   if(item.flavor){
@@ -885,14 +510,13 @@ function getCartCustomizationHTML(item){
     details.push("Extra Shot");
   }
   if(item.add_strawberry){
-  details.push("Add Strawberry 🍓 (+0.50 JD)");
-}
+    details.push(tr("إضافة فراولة 🍓 (+0.50 JD)","Add Strawberry 🍓 (+0.50 JD)"));
+  }
   if(item.special_note){
     details.push(`${tr("ملاحظة: ","Note: ")}${item.special_note}`);
   }
   return details.map(d=>`<small>${escapeHTML(d)}</small>`).join("");
 }
-/* حماية النصوص */
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g,char=>({
     "&":"&amp;",
@@ -902,7 +526,6 @@ function escapeHTML(value){
     "'":"&#39;"
   })[char]);
 }
-/* عرض السلة */
 function renderCart(){
   const box=document.getElementById("cartItems");
   const cartCount=cart.reduce((sum,item)=>sum+item.qty,0);
@@ -932,11 +555,11 @@ function renderCart(){
   document.getElementById("total").textContent=
     tr("المجموع: ","Total: ")+money(total);
 }
-/* تغيير اللغة */
 function toggleLang(){
   const oldMilk=document.getElementById("milkSelect").value;
   const oldSyrups=getSelectedSyrups();
   const oldShot=document.getElementById("extraShot").checked;
+  const oldStrawberry=document.getElementById("addStrawberry").checked;
   const oldNote=document.getElementById("specialNote").value;
   const oldFlavor=document.getElementById("flavorSelect").value;
   lang=lang==="ar"?"en":"ar";
@@ -968,12 +591,12 @@ function toggleLang(){
       input.checked=oldSyrups.includes(input.value);
     });
     document.getElementById("extraShot").checked=oldShot;
+    document.getElementById("addStrawberry").checked=oldStrawberry;
     document.getElementById("specialNote").value=oldNote;
     updateCustomizationPrice();
   }
   render();
 }
-/* إرسال الطلب */
 async function checkout(){
   if(cart.length===0){
     alert(tr("السلة فارغة!","Your cart is empty!"));
@@ -1046,7 +669,6 @@ async function checkout(){
     btn.textContent=tr("تأكيد الطلب","Confirm Order");
   }
 }
-/* إغلاق النافذة عند الضغط خارجها */
 document.getElementById("customModal").addEventListener("click",event=>{
   if(event.target.id==="customModal"){
     closeCustomModal();
