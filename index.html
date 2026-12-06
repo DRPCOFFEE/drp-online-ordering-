@@ -162,6 +162,20 @@ footer{text-align:center;padding:25px;color:#bda9c9;font-size:13px}
   .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cart-row{align-items:flex-start}
 }
+  .cart-highlight {
+  animation: cartPulse 0.6s ease-in-out 3;
+}
+
+@keyframes cartPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(157, 85, 220, 0);
+    border-color: #68447b;
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(157, 85, 220, 0.9);
+    border-color: #b66aff;
+  }
+}
 </style>
 </head>
 <body>
@@ -741,7 +755,7 @@ function updateCustomizationLanguage(){
     syrups.filter(s=>allowed.includes(s.name)).map(s=>`
       <label class="custom-option">
         <span>${syrupLabel(s.name)}</span>
-        <span style="display:flex;align-items:center;gap:9px">
+        <span ="display:flex;align-items:center;gap:9px">
           <small>+0.50 JD</small>
           <input class="syrup-checkbox" type="checkbox"
             value="${s.name}" onchange="updateCustomizationPrice()">
@@ -872,7 +886,24 @@ function addItemToCart(i,custom){
   }
 
   renderCart();
-  showCartToast();
+showCartToast();
+
+const cartElement = document.querySelector(".cart");
+
+if (cartElement) {
+  cartElement.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  cartElement.classList.remove("cart-highlight");
+  void cartElement.offsetWidth;
+  cartElement.classList.add("cart-highlight");
+
+  setTimeout(() => {
+    cartElement.classList.remove("cart-highlight");
+  }, 2000);
+}
 }
 
 function showCartToast(){
