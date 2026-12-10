@@ -25,7 +25,15 @@ header{
   background:linear-gradient(135deg,#301044,#7139a0);
   border-radius:0 0 28px 28px;
 }
-.logo{font-size:38px;font-weight:900;letter-spacing:3px}
+.logo{
+  display:inline-block;
+  font-size:38px;
+  font-weight:900;
+  letter-spacing:3px;
+  color:white;
+  text-decoration:none;
+  cursor:pointer;
+}
 header p{color:#eee;margin:8px 0}
 .top{
   display:flex;justify-content:space-between;align-items:center;
@@ -180,7 +188,12 @@ footer{text-align:center;padding:25px;color:#bda9c9;font-size:13px}
 </head>
 <body>
 <header>
-  <div class="logo">DRP</div>
+ <a href="https://www.instagram.com/drp_coffee/"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="logo">
+  DRP
+</a>
   <p>COFFEE BAR · ORDER ONLINE</p>
   <p id="subtitle">اطلب قهوتك المفضلة</p>
 </header>
@@ -224,10 +237,13 @@ placeholder="ابحث عن منتج..." oninput="render()">
         style="display:block;margin-bottom:8px;color:#e8d4f5;font-weight:bold">
         ⏱️ متى ستصل لاستلام طلبك؟
       </label>
-      <select id="pickupTime" class="custom-select">
-        <option value="5">بعد 5 دقائق</option>
-        <option value="15">بعد 15 دقيقة</option>
-      </select>
+   <select id="pickupTime" class="custom-select">
+  <option value="5">بعد 5 دقائق</option>
+  <option value="10">بعد 10 دقائق</option>
+  <option value="15">بعد 15 دقيقة</option>
+  <option value="20">بعد 20 دقيقة</option>
+  <option value="30">بعد 30 دقيقة</option>
+</select>
     </div>
   </div>
 
@@ -1034,10 +1050,18 @@ function toggleLang(){
   document.getElementById("pickupLabel").textContent=
     tr("⏱️ متى ستصل لاستلام طلبك؟","⏱️ When will you arrive to pick up your order?");
 
-  document.getElementById("pickupTime").innerHTML=`
-    <option value="5">${tr("بعد 5 دقائق","In 5 minutes")}</option>
-    <option value="15">${tr("بعد 15 دقيقة","In 15 minutes")}</option>
-  `;
+  const pickupTime = document.getElementById("pickupTime");
+const selectedPickupTime = pickupTime.value;
+
+pickupTime.innerHTML = `
+  <option value="5">${tr("بعد 5 دقائق","In 5 minutes")}</option>
+  <option value="10">${tr("بعد 10 دقائق","In 10 minutes")}</option>
+  <option value="15">${tr("بعد 15 دقيقة","In 15 minutes")}</option>
+  <option value="20">${tr("بعد 20 دقيقة","In 20 minutes")}</option>
+  <option value="30">${tr("بعد 30 دقيقة","In 30 minutes")}</option>
+`;
+
+pickupTime.value = selectedPickupTime;
 
   if(pendingProductIndex!==null){
     document.getElementById("customTitle").textContent=
