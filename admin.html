@@ -789,6 +789,8 @@ window.acceptOrder = acceptOrder;
 
 /* تحديث حالة الطلب */
 
+/* تحديث حالة الطلب وربط نقاط الولاء */
+
 async function updateStatus(id) {
   const order = orders.find(o => String(o.id) === String(id));
 
@@ -803,25 +805,59 @@ async function updateStatus(id) {
 
   const status = select.value;
 
-  if (!Object.prototype.hasOwnProperty.call(statuses,status)) {
+  if (!Object.prototype.hasOwnProperty.call(statuses, status)) {
     alert("حالة الطلب غير صحيحة.");
     return;
   }
 
-  const {data,error} = await db
+  const { data, error } = await db
     .from("orders")
-    .update({status})
-    .eq("id",id)
-    .eq("branch",currentBranch)
+    .update({ status })
+    .eq("id", id)
+    .eq("branch", currentBranch)
     .select("id");
 
   if (error || !data || data.length === 0) {
-    alert("تعذر تحديث الحالة: " + (error?.message || "لا توجد صلاحية"));
+    alert(
+      "تعذر تحديث الحالة: " +
+      (error?.message || "لا توجد صلاحية")
+    );
     return;
   }
 
+  // تحديث الطلبات بعد تغيير الحالة
   await loadOrders();
-  showMessage("تم تحديث حالة الطلب ✓");
+
+  // إرسال الطلب لنظام الولاء فقط عند اكتماله
+  if (status === "completed") {
+    showMessage("تم تسليم الطلب. جاري إضافة نقاط الولاء...");
+
+    const {
+      data: loyaltyData,
+      error: loyaltyError
+    } = await db.functions.invoke("award-loyalty-stamps", {
+      body: {
+        order_id: id
+      }
+    });
+
+    if (loyaltyError || !loyaltyData?.success) {
+      console.error("Loyalty error:", loyaltyError || loyaltyData);
+
+      alert(
+        "تم إكمال الطلب، لكن تعذرت معالجة نقاط الولاء.\n" +
+        "يمكنك الضغط على حفظ الحالة مرة أخرى للمحاولة."
+      );
+
+      showMessage("الطلب مكتمل، لكن معالجة الولاء لم تنجح.", true);
+      return;
+    }
+
+    showMessage("تم إكمال الطلب وإضافة نقاط الولاء بنجاح ✓");
+    return;
+  }
+
+  showMessage("تم تحديث حالة الطلب بنجاح ✓");
 }
 
 window.updateStatus = updateStatus;
