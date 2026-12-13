@@ -832,14 +832,34 @@ async function updateStatus(id) {
   if (status === "completed") {
     showMessage("تم تسليم الطلب. جاري إضافة نقاط الولاء...");
 
-    const {
-      data: loyaltyData,
-      error: loyaltyError
-    } = await db.functions.invoke("award-loyalty-stamps", {
-      body: {
-        order_id: id
-      }
-    });
+    const { data: sessionData, error: sessionError } =
+  await db.auth.getSession();
+
+if (sessionError || !sessionData.session) {
+  alert("انتهت جلسة الموظف. سجل الدخول مرة أخرى.");
+  return;
+}
+
+const loyaltyResponse = await fetch(
+  "https://kgflchsswocnpnmomtya.supabase.co/functions/v1/award-loyalty-stamps",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": "sb_publishable_A34CEWQlSqkN1BcfUSJf2A_kQeZCD4u",
+      "Authorization": `Bearer ${sessionData.session.access_token}`
+    },
+    body: JSON.stringify({
+      order_id: id
+    })
+  }
+);
+
+const loyaltyData = await loyaltyResponse.json();
+
+const loyaltyError = !loyaltyResponse.ok
+  ? loyaltyData
+  : null;
 
     if (loyaltyError || !loyaltyData?.success) {
       console.error("Loyalty error:", loyaltyError || loyaltyData);
