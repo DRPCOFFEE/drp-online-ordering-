@@ -979,17 +979,7 @@ function toggleLang(){
 }
 
 /* Display Loyalty Card */
-function showLoyaltyCard(card){
-  const section=document.getElementById("loyaltyCard");
-  const qrContainer=document.getElementById("loyaltyQR");
 
-  section.classList.remove("hidden");
-
-  document.getElementById("loyaltyTitle").textContent=
-    tr("💜 بطاقة DRP Loyalty","💜 DRP Loyalty Card");
-
-  document.getElementById("loyaltyWelcome").textContent=
-tr("شكراً لاختيارك DRP Coffee!","Thank you for choosing DRP Coffee!");
 
 function showLoyaltyCard(card){
   const section = document.getElementById("loyaltyCard");
