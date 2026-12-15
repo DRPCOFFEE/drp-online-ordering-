@@ -994,27 +994,38 @@ function showLoyaltyCard(card){
       "Keep this card and show its QR code to our staff on your next visit."
     );
 
-  qrContainer.innerHTML="";
+  qrContainer.innerHTML = "";
 
-  if(!card.card_code){
-    qrContainer.textContent=tr("تعذر إنشاء رمز QR","Could not generate QR code");
-    return;
-  }
+const stamps = Number(card.stamps || 0);
 
-  if(typeof QRCode==="undefined"){
-    qrContainer.textContent=tr("تعذر تحميل مكتبة QR Code. أعد تحميل الصفحة.",
-      "QR Code library could not load. Please reload the page.");
-    return;
-  }
-
-  new QRCode(qrContainer,{
-    text:String(card.card_code),
-    width:180,
-    height:180,
-    correctLevel:QRCode.CorrectLevel.H
+if (stamps < 6) {
+  qrContainer.textContent = tr(
+    "اجمع 6 أختام حتى تحصل على مشروب مجاني ☕",
+    "Collect 6 stamps to unlock your free drink ☕"
+  );
+} else if (!card.card_code) {
+  qrContainer.textContent = tr(
+    "تعذر إنشاء رمز QR",
+    "Could not generate QR code"
+  );
+} else if (typeof QRCode === "undefined") {
+  qrContainer.textContent = tr(
+    "تعذر تحميل مكتبة QR Code. أعد تحميل الصفحة.",
+    "QR Code library could not load. Please reload the page."
+  );
+} else {
+  new QRCode(qrContainer, {
+    text: String(card.card_code),
+    width: 180,
+    height: 180,
+    correctLevel: QRCode.CorrectLevel.H
   });
+}
 
-  section.scrollIntoView({behavior:"smooth",block:"center"});
+section.scrollIntoView({
+  behavior: "smooth",
+  block: "center"
+});
 }
 
 /* Checkout */
