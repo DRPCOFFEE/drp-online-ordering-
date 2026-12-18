@@ -171,24 +171,160 @@ footer{text-align:center;padding:25px;color:#bda9c9;font-size:13px}
 }
 
 /* Loyalty Card */
+/* Loyalty Card */
 .loyalty-card{
-  max-width:430px;margin:25px auto;padding:25px 20px;
-  text-align:center;background:linear-gradient(145deg,#321b40,#160b20);
-  border:1px solid #9b65c2;border-radius:22px;
-  box-shadow:0 10px 35px #0006;
+  width:calc(100% - 30px);
+  max-width:620px;
+  margin:28px auto;
+  padding:28px 25px 22px;
+  text-align:center;
+  direction:ltr;
+  color:#fff;
+  position:relative;
+  overflow:hidden;
+  border:1.5px solid #d69aff;
+  border-radius:32px;
+  background:
+    radial-gradient(ellipse at 15% 10%,rgba(190,91,255,.32),transparent 42%),
+    radial-gradient(ellipse at 90% 90%,rgba(130,48,190,.28),transparent 40%),
+    linear-gradient(145deg,#7139a0 0%,#45145f 48%,#260d36 100%);
+  box-shadow:0 15px 45px #0007,0 0 22px #a64bd455;
 }
-.loyalty-card h2{margin:0 0 12px;padding:0;color:#e5c9f7}
-.loyalty-card p{color:#c4b5ce;line-height:1.8}
+
+.loyalty-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:28px;
+}
+
+.loyalty-brand{
+  font-size:38px;
+  font-weight:900;
+  letter-spacing:2px;
+  color:#fff;
+}
+
+.loyalty-badge{
+  padding:8px 14px;
+  border-radius:30px;
+  color:#f1d8ff;
+  background:#ffffff18;
+  border:1px solid #ffffff20;
+  font-size:12px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.loyalty-card h2{
+  max-width:none;
+  margin:0 0 10px;
+  padding:0;
+  color:#fff;
+  font-size:clamp(23px,5vw,32px);
+  font-weight:800;
+}
+
+.loyalty-card p{
+  color:#f0dafa;
+  line-height:1.7;
+  margin:8px 0;
+}
+
+.loyalty-welcome{
+  font-size:16px;
+  margin-bottom:28px!important;
+}
+
+.loyalty-stamps{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:10px;
+  margin:28px auto 25px;
+  direction:ltr;
+}
+
+.loyalty-stamp{
+  aspect-ratio:1;
+  min-width:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  border-radius:50%;
+  border:2px solid #dba8f5;
+  background:rgba(255,255,255,.07);
+  color:#e7c5fb;
+  font-size:clamp(21px,5vw,31px);
+  transition:all .25s ease;
+}
+
+.loyalty-stamp.done{
+  background:#f1d8ff;
+  color:#4b1766;
+  border-color:#fff;
+  box-shadow:0 0 13px #edc5ff88;
+}
+
+.loyalty-stamp-count{
+  display:inline-block;
+  min-width:170px;
+  margin:0 auto;
+  padding:10px 28px;
+  border:2px solid #d78af5;
+  border-radius:50px;
+  color:#fff;
+  font-size:38px;
+  font-weight:900;
+  line-height:1.3;
+  direction:ltr;
+  background:#ffffff0c;
+}
+
+.loyalty-stamp-label{
+  font-size:13px;
+  color:#e8c9f8!important;
+  margin:8px 0 15px!important;
+}
+
+.loyalty-reward{
+  font-size:17px;
+  font-weight:bold;
+  margin:16px 0 24px!important;
+  color:#f1d8ff!important;
+}
+
+.loyalty-divider{
+  border:0;
+  border-top:1px solid #ffffff45;
+  margin:24px 0 18px;
+}
+
+.loyalty-footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  color:#fff;
+  font-size:14px;
+  padding-top:3px;
+}
+
+.loyalty-footer-heart{
+  font-size:24px;
+  color:#f5dfff;
+}
+
 #loyaltyQR{
   display:none;
   justify-content:center;
   align-items:center;
   width:250px;
-  height:250px;
-  margin:22px auto;
+  min-height:250px;
+  margin:20px auto;
   padding:15px;
   background:#fff;
-  border-radius:20px;
+  border-radius:18px;
   box-shadow:0 8px 25px #0003;
 }
 
@@ -198,17 +334,27 @@ footer{text-align:center;padding:25px;color:#bda9c9;font-size:13px}
   max-width:100%;
   height:auto;
 }
-.loyalty-stamps{
-  margin:15px auto;padding:15px;background:#7139a0;border-radius:15px;
+
+.loyalty-qr-caption{
+  color:#f0dafa;
+  font-size:13px;
+  margin:0 0 10px;
 }
-.loyalty-stamps strong{display:block;font-size:30px;color:white}
-.loyalty-stamps p{margin:5px 0 0;color:white}
-.loyalty-note{font-size:13px}
 
 @media(max-width:550px){
-  .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cart-row{align-items:flex-start}
-  .loyalty-card{margin:20px 15px}
+  .loyalty-card{
+    margin:22px 15px;
+    width:calc(100% - 30px);
+    padding:23px 17px 19px;
+    border-radius:27px;
+  }
+
+  .loyalty-stamps{gap:7px}
+  .loyalty-stamp{font-size:clamp(18px,6vw,25px)}
+  .loyalty-brand{font-size:32px}
+  .loyalty-badge{font-size:10px;padding:7px 10px}
+  .loyalty-stamp-count{font-size:34px}
+  .loyalty-footer{font-size:12px}
 }
 </style>
 </head>
@@ -273,19 +419,51 @@ footer{text-align:center;padding:25px;color:#bda9c9;font-size:13px}
 
 <!-- Loyalty Card -->
 <div class="loyalty-card hidden" id="loyaltyCard">
-  <h2 id="loyaltyTitle">💜 بطاقة DRP Loyalty</h2>
-  <p id="loyaltyWelcome">شكراً لاختيارك DRP Coffee!</p>
-  <div id="loyaltyQR"></div>
-  <div class="loyalty-stamps">
-    <strong id="loyaltyStampCount">0 / 6</strong>
-    <p id="loyaltyStampText">الأختام الحالية</p>
-  </div>
-  <p id="loyaltyReward">اجمع 6 أختام واحصل على مشروب مجاني ☕</p>
-  <p class="loyalty-note" id="loyaltyNote">
-    احتفظ بهذه البطاقة وقدم رمز QR للموظف عند زيارتك القادمة.
-  </p>
-</div>
 
+  <div class="loyalty-top">
+    <span class="loyalty-badge" id="loyaltyBadge">LOYALTY CARD</span>
+    <span class="loyalty-brand">DRP</span>
+  </div>
+
+  <h2 id="loyaltyTitle">💜 Your Coffee Journey</h2>
+
+  <p class="loyalty-welcome" id="loyaltyWelcome">
+    Collect 6 stamps & enjoy a free drink!
+  </p>
+
+  <div class="loyalty-stamps" id="loyaltyStamps">
+    <div class="loyalty-stamp">☕</div>
+    <div class="loyalty-stamp">☕</div>
+    <div class="loyalty-stamp">☕</div>
+    <div class="loyalty-stamp">☕</div>
+    <div class="loyalty-stamp">☕</div>
+    <div class="loyalty-stamp">☕</div>
+  </div>
+
+  <div class="loyalty-stamp-count" id="loyaltyStampCount">0 / 6</div>
+
+  <p class="loyalty-stamp-label" id="loyaltyStampText">
+    Current stamps
+  </p>
+
+  <p class="loyalty-reward" id="loyaltyReward">
+    6 more stamps for your reward!
+  </p>
+
+  <div id="loyaltyQR"></div>
+
+  <p class="loyalty-qr-caption" id="loyaltyQrCaption" hidden>
+    Show this QR code to our staff.
+  </p>
+
+  <hr class="loyalty-divider">
+
+  <div class="loyalty-footer">
+    <span class="loyalty-footer-heart">♡</span>
+    <span>DRP COFFEE · AMMAN</span>
+  </div>
+
+</div>
 <footer>DRP COFFEE · THANK YOU FOR CHOOSING US ☕</footer>
 
 <div class="modal" id="customModal">
@@ -992,93 +1170,76 @@ function showLoyaltyCard(card){
 
   document.getElementById("loyaltyWelcome").textContent =
     tr("شكراً لاختيارك DRP Coffee!","Thank you for choosing DRP Coffee!");
+function showLoyaltyCard(card){
+  const section = document.getElementById("loyaltyCard");
+  const qrContainer = document.getElementById("loyaltyQR");
+  const qrCaption = document.getElementById("loyaltyQrCaption");
+
+  section.classList.remove("hidden");
 
   const stamps = Math.max(0, Math.min(6, Number(card.stamps || 0)));
   const remaining = 6 - stamps;
 
-  const stampCount = document.getElementById("loyaltyStampCount");
-  const stampText = document.getElementById("loyaltyStampText");
-  const rewardText = document.getElementById("loyaltyReward");
+  document.getElementById("loyaltyBadge").textContent =
+    tr("بطاقة الولاء","LOYALTY CARD");
 
-  stampCount.innerHTML = `
-    <div style="direction:ltr;unicode-bidi:isolate;text-align:center;">
-      <div style="font-size:42px;font-weight:800;line-height:1.3;">
-        ${stamps} / 6
-      </div>
+  document.getElementById("loyaltyTitle").textContent =
+    tr("💜 رحلتك مع القهوة","💜 Your Coffee Journey");
 
-      <div style="
-        display:flex;
-        direction:ltr;
-        gap:8px;
-        margin:18px auto;
-        max-width:420px;
-      ">
-        ${Array.from({length:6}, (_,i) => `
-          <div style="
-            flex:1;
-            height:12px;
-            border-radius:20px;
-            background:${i < stamps ? '#e6b4ff' : 'rgba(255,255,255,.22)'};
-          "></div>
-        `).join("")}
-      </div>
-
-      ${stamps >= 6 ? `
-        <div style="
-          display:inline-block;
-          padding:10px 22px;
-          border-radius:30px;
-          background:rgba(46,204,113,.22);
-          border:1px solid rgba(120,255,180,.7);
-          color:white;
-          font-size:20px;
-          font-weight:700;
-        ">
-          🎁 ${tr("المكافأة متاحة 💜","Reward available 💜")}
-        </div>
-      ` : ""}
-    </div>
-  `;
-
-  stampCount.style.direction = "ltr";
-
-  stampText.textContent = tr(
-    "الأختام الحالية",
-    "Current stamps"
-  );
-
-  if(stamps < 6){
-    rewardText.textContent = tr(
-      `باقي ${remaining} أختام لتحصل على مشروبك المجاني 💜`,
-      `${remaining} more stamps until your free drink 💜`
+  document.getElementById("loyaltyWelcome").textContent =
+    tr(
+      "اجمع 6 أختام واحصل على مشروب مجاني!",
+      "Collect 6 stamps & enjoy a free drink!"
     );
-  }else{
-    rewardText.textContent = tr(
-      "مبروك! حصلت على مشروب مجاني من DRP ☕",
-      "Congratulations! You earned a free DRP drink ☕"
-    );
-  }
 
-  document.getElementById("loyaltyNote").textContent = tr(
-    "احتفظ بهذه البطاقة وقدم رمز QR للموظف عند زيارتك القادمة.",
-    "Keep this card and show its QR code to our staff on your next visit."
-  );
+  // عرض الأختام الستة
+  document.getElementById("loyaltyStamps").innerHTML =
+    Array.from({length:6},(_,i)=>`
+      <div class="loyalty-stamp ${i < stamps ? "done" : ""}">
+        ☕
+      </div>
+    `).join("");
 
-  // إخفاء QR بالكامل قبل اكتمال الأختام
+  // عرض العدد بالترتيب الصحيح
+  document.getElementById("loyaltyStampCount").textContent =
+    `${stamps} / 6`;
+
+  document.getElementById("loyaltyStampText").textContent =
+    tr("الأختام الحالية","CURRENT STAMPS");
+
+  // رسالة المكافأة
+  document.getElementById("loyaltyReward").textContent =
+    stamps >= 6
+      ? tr(
+          "🎁 مبروك! مشروبك المجاني جاهز من DRP 💜",
+          "🎁 Congratulations! Your free drink is ready 💜"
+        )
+      : tr(
+          `🎁 باقي ${remaining} أختام لتحصل على مكافأتك!`,
+          `🎁 ${remaining} more stamps for your reward!`
+        );
+
+  // إخفاء QR قبل اكتمال الأختام
   qrContainer.innerHTML = "";
   qrContainer.style.display = "none";
+  qrCaption.hidden = true;
 
+  // إظهار QR فقط عند الوصول إلى 6 أختام
   if(stamps >= 6){
     if(!card.card_code){
       qrContainer.textContent = tr(
         "تعذر إنشاء رمز QR",
         "Could not generate QR code"
       );
+      qrContainer.style.display = "flex";
+
     }else if(typeof QRCode === "undefined"){
       qrContainer.textContent = tr(
         "تعذر تحميل رمز QR. أعد تحميل الصفحة.",
         "QR Code could not load. Please reload the page."
       );
+      qrContainer.style.display = "flex";
+
     }else{
       qrContainer.style.display = "flex";
 
@@ -1088,8 +1249,20 @@ function showLoyaltyCard(card){
         height:220,
         correctLevel:QRCode.CorrectLevel.H
       });
+
+      qrCaption.hidden = false;
+      qrCaption.textContent = tr(
+        "اعرض هذا الرمز للموظف لاستبدال مشروبك المجاني 💜",
+        "Show this QR code to our staff to redeem your free drink 💜"
+      );
     }
   }
+
+  section.scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+}
 
   section.scrollIntoView({
     behavior:"smooth",
