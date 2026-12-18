@@ -1155,21 +1155,8 @@ function toggleLang(){
 
   render();
 }
-
 /* Display Loyalty Card */
 
-
-function showLoyaltyCard(card){
-  const section = document.getElementById("loyaltyCard");
-  const qrContainer = document.getElementById("loyaltyQR");
-
-  section.classList.remove("hidden");
-
-  document.getElementById("loyaltyTitle").textContent =
-    tr("💜 بطاقة DRP Loyalty","💜 DRP Loyalty Card");
-
-  document.getElementById("loyaltyWelcome").textContent =
-    tr("شكراً لاختيارك DRP Coffee!","Thank you for choosing DRP Coffee!");
 function showLoyaltyCard(card){
   const section = document.getElementById("loyaltyCard");
   const qrContainer = document.getElementById("loyaltyQR");
@@ -1192,7 +1179,6 @@ function showLoyaltyCard(card){
       "Collect 6 stamps & enjoy a free drink!"
     );
 
-  // عرض الأختام الستة
   document.getElementById("loyaltyStamps").innerHTML =
     Array.from({length:6},(_,i)=>`
       <div class="loyalty-stamp ${i < stamps ? "done" : ""}">
@@ -1200,14 +1186,12 @@ function showLoyaltyCard(card){
       </div>
     `).join("");
 
-  // عرض العدد بالترتيب الصحيح
   document.getElementById("loyaltyStampCount").textContent =
     `${stamps} / 6`;
 
   document.getElementById("loyaltyStampText").textContent =
     tr("الأختام الحالية","CURRENT STAMPS");
 
-  // رسالة المكافأة
   document.getElementById("loyaltyReward").textContent =
     stamps >= 6
       ? tr(
@@ -1219,12 +1203,10 @@ function showLoyaltyCard(card){
           `🎁 ${remaining} more stamps for your reward!`
         );
 
-  // إخفاء QR قبل اكتمال الأختام
   qrContainer.innerHTML = "";
   qrContainer.style.display = "none";
   qrCaption.hidden = true;
 
-  // إظهار QR فقط عند الوصول إلى 6 أختام
   if(stamps >= 6){
     if(!card.card_code){
       qrContainer.textContent = tr(
@@ -1264,13 +1246,6 @@ function showLoyaltyCard(card){
   });
 }
 
-  section.scrollIntoView({
-    behavior:"smooth",
-    block:"center"
-  });
-}
-
-/* Checkout */
 async function checkout(){
   if(cart.length===0){
     alert(tr("السلة فارغة!","Your cart is empty!"));
